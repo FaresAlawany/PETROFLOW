@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>{{ title }}</title>
+    <link rel="stylesheet" href="{{ cdn_url }}/dist/reveal.css">
+    <link rel="stylesheet" href="{{ cdn_url }}/dist/theme/{{ reveal_theme }}.css">
+    <style>
+      :root {
+        --pf-paper: #F8F6F0;
+        --pf-ink: #182433;
+        --pf-cobalt: #1D5B9E;
+        --pf-amber: #C67600;
+        --pf-border: #D8D0C0;
+      }
+      html, body, .reveal, .reveal-viewport {
+        background-color: var(--pf-paper) !important;
+        color: var(--pf-ink) !important;
+      }
+      .reveal .controls {
+        color: var(--pf-cobalt) !important;
+      }
+      .reveal .progress {
+        background: rgba(24, 36, 51, 0.10) !important;
+        color: var(--pf-amber) !important;
+        height: 4px !important;
+      }
+      .reveal .slide-number {
+        background-color: rgba(255, 255, 255, 0.88) !important;
+        color: var(--pf-ink) !important;
+        border: 1px solid var(--pf-border) !important;
+        border-radius: 999px !important;
+        padding: 4px 10px !important;
+        font-family: "Noto Sans", system-ui, sans-serif !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        right: 14px !important;
+        bottom: 14px !important;
+      }
+      .pf-hint {
+        position: fixed;
+        left: 16px;
+        bottom: 14px;
+        z-index: 30;
+        font-family: "Noto Sans", system-ui, sans-serif;
+        font-size: 12px;
+        color: #506275;
+        background: rgba(255, 255, 255, 0.85);
+        border: 1px solid var(--pf-border);
+        border-radius: 999px;
+        padding: 4px 12px;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="pf-hint">U.S. Petroleum Intelligence · → / Space: Next · ←: Prev · S: Speaker Notes · O: Overview · F: Fullscreen</div>
+    <div class="reveal">
+      <div class="slides">
+        {% for presentation_config in presentation_configs -%}
+        {% set ns = namespace(open_stack=false) %}
+          {%- set outer_loop = loop %}
+          {% for slide_config in presentation_config.slides %}
+            {% if one_file %}
+              {% set file = file_to_data_uri(slide_config.file) %}
+            {% else %}
+              {% set file = assets_dir ~ '/' ~ (prefix(outer_loop.index0) + slide_config.file.name) %}
+            {% endif %}
+            {% if slide_config.direction == "vertical" %}
+              {% if not ns.open_stack %}
+              <section>
+              {% set ns.open_stack = true %}
+              {% endif %}
+            {% else %}
+              {% if ns.open_stack %}
+              </section>
+              {% set ns.open_stack = false %}
+              {% endif %}
+            {% endif %}
+        <section
+          data-background-size={{ background_size }}
+          data-background-color="#F8F6F0"
+          {% if slide_config.type.value == "image" %}
+          data-background-image="{{ file }}"
+          {% else %}
+          data-background-video="{{ file }}"
+          {% if loop.index == 1 and outer_loop.index == 1 %}
+          data-background-video-muted
+          {% endif %}
+          {% if slide_config.loop %}
+          data-background-video-loop
+          {% endif %}
+          {% endif %}
+          {% if slide_config.auto_next %}
+          data-autoslide="{{ get_duration_ms(slide_config.file) }}"
+          {% endif %}
+          >
+          {% if slide_config.notes != "" %}
+            <aside class="notes" data-markdown>{{ slide_config.notes }}</aside>
+          {% endif %}
+        </section>
+          {% endfor %}
+        {% if ns.open_stack %}
+        </section>
+        {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+
+    <script src="{{ cdn_url }}/dist/reveal.js"></script>
+    <script src="{{ cdn_url }}/dist/plugin/notes.js"></script>
+    {% if has_notes %}
+    <script src="{{ cdn_url }}/dist/plugin/markdown.js"></script>
+    {% endif %}
+
+    <script>
+      Reveal.initialize({
+        {% if has_notes %}
+        plugins: [ RevealMarkdown, RevealNotes ],
+        {% endif %}
+        width: {{ width }},
+        height: {{ height }},
+        margin: {{ margin }},
+        minScale: {{ min_scale }},
+        maxScale: {{ max_scale }},
+        controls: {{ controls }},
+        controlsTutorial: {{ controls_tutorial }},
+        controlsLayout: {{ controls_layout }},
+        controlsBackArrows: {{ controls_back_arrows }},
+        progress: {{ progress }},
+        slideNumber: {{ slide_number }},
+        showSlideNumber: {{ show_slide_number }},
+        hashOneBasedIndex: {{ hash_one_based_index }},
+        hash: {{ hash }},
+        respondToHashChanges: {{ respond_to_hash_changes }},
+        jumpToSlide: {{ jump_to_slide }},
+        history: {{ history }},
+        keyboard: {{ keyboard }},
+        keyboardCondition: {{ keyboard_condition }},
+        disableLayout: {{ disable_layout }},
+        overview: {{ overview }},
+        center: {{ center }},
+        touch: {{ touch }},
+        loop: {{ loop }},
+        rtl: {{ rtl }},
+        navigationMode: {{ navigation_mode }},
+        shuffle: {{ shuffle }},
+        fragments: {{ fragments }},
+        fragmentInURL: {{ fragment_in_url }},
+        embedded: {{ embedded }},
+        help: {{ help }},
+        pause: {{ pause }},
+        showNotes: {{ show_notes }},
+        autoPlayMedia: {{ auto_play_media }},
+        preloadIframes: {{ preload_iframes }},
+        autoAnimate: {{ auto_animate }},
+        autoAnimateDuration: {{ auto_animate_duration }},
+        autoSlide: {{ auto_slide }},
+        autoSlideStoppable: {{ auto_slide_stoppable }},
+        mouseWheel: {{ mouse_wheel }},
+        previewLinks: {{ preview_links }},
+        postMessage: {{ post_message }},
+        postMessageEvents: {{ post_message_events }},
+        focusBodyOnPageVisibilityChange: {{ focus_body_on_page_visibility_change }},
+        transition: {{ transition }},
+        transitionSpeed: {{ transition_speed }},
+        backgroundTransition: {{ background_transition }},
+        viewDistance: {{ view_distance }},
+        mobileViewDistance: {{ mobile_view_distance }},
+        display: {{ display }},
+        hideInactiveCursor: {{ hide_inactive_cursor }},
+        hideCursorTime: {{ hide_cursor_time }}
+      });
+    </script>
+  </body>
+</html>
