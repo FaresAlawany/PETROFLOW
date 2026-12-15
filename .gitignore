@@ -1,0 +1,10 @@
+.venv/
+media/
+slides/
+__pycache__/
+*.pyc
+presentation/tex_cache/
+presentation/build/
+presentation/US_Petroleum_Intelligence.html
+presentation/US_Petroleum_Intelligence_assets/
+presentation/US_Petroleum_Supply_Chain_Presentation.pptx
